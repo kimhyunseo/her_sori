@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>헐~ 소리 나오는 게임 🎬</title>
+    <!-- 구글 폰트: 검은 고딕 (제목), 본고딕 (본문) -->
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* 1. 디자인 시스템: 라이트 모드 & 클린 테마 */
+        :root {
+            --bg-color: #F8F9FA;
+            /* 아주 연한 회색 배경 */
+            --container-bg: #FFFFFF;
+            /* 흰색 컨테이너 */
+            --primary-color: #6A5ACD;
+            /* SlateBlue (차분한 보라) */
+            --secondary-color: #FFD700;
+            /* Gold (포인트) */
+            --accent-color: #FF6B6B;
+            /* Salmon (강조) */
+            --text-main: #333333;
+            /* 진한 회색 본문 */
+            --text-sub: #666666;
+            /* 연한 회색 서브 */
+            --border-color: #E0E0E0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            /* 은은한 그라데이션 */
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 2. 메인 컨테이너 */
+        .app-container {
+            width: 100%;
+            max-width: 720px;
+            /* 600px -> 720px 확장 */
+            background-color: var(--container-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            /* 부드러운 그림자 */
+            text-align: center;
+            position: relative;
+            min-height: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* 3. 화면 전환 (View Switching) */
+        .view-section {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.4s ease-out;
+            flex-grow: 1;
+            /* 높이를 꽉 채우도록 변경 */
+            justify-content: center;
+            /* 세로 중앙 정렬 */
+        }
+
+        #view-game.view-section.active {
+            display: flex;
+            /* Flexbox 다시 적용 */
+            flex-direction: column;
+            /* 세로 배치 */
+            justify-content: space-between;
+            /* 상하 끝으로 배치 */
+            padding-top: 10px;
+            padding-bottom: 0;
+            height: 100%;
+        }
+
+        #view-list.view-section {
+            justify-content: flex-start;
+            padding-top: 10px;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 4. 타이포그래피 */
+        h1.main-title {
+            font-family: 'Black Han+Sans', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            /* 폰트 두께 강제 */
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            /* 그림자와 외곽선으로 두께감 강화 */
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1), -1px -1px 0 rgba(0, 0, 0, 0.05);
+            -webkit-text-stroke: 1px var(--primary-color);
+        }
+
+        h2.theme-title {
+            font-family: 'Black Han+Sans', sans-serif;
+            font-size: 2.0rem;
+            /* 사이즈 축소 (2.8 -> 2.0) */
+            color: #333;
+            background-color: #FFF9C4;
+            /* 연한 노랑 파스텔 배경 */
+            padding: 10px 10px;
+            /* 패딩 축소 (15 -> 10) */
+            margin-bottom: 15px;
+            /* 여백 축소 (25 -> 15) */
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            /* 은은한 그림자 */
+            line-height: 1.2;
+        }
+
+        p.sub-text {
+            color: var(--text-sub);
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        /* 5. 버튼 스타일 */
+        .btn {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            /* 버튼 폰트 약간 축소 (1.3 -> 1.2) */
+            padding: 15px 0;
+            /* 버튼 패딩 축소 (18 -> 15) */
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            /* 더 둥글게 */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 8px 0;
+            /* 마진 축소 (10 -> 8) */
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6A5ACD 0%, #836FFF 100%);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(106, 90, 205, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* 6. 리스트 스타일 (게임 화면) */
+        .game-main-area {
+            flex: 1;
+            /* 남은 공간 모두 차지 (리스트 영역) */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            /* 내용 넘치면 스크롤 */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .game-main-area::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scenario-list {
+            list-style: none;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 10px;
+            /* 여백 최소화 */
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            /* 간격 축소 (12 -> 8) */
+        }
+
+        .scenario-item {
+            background-color: #FFFFFF;
+            padding: 12px 16px;
+            /* 패딩 대폭 축소 (20/24 -> 12/16) */
+            border-radius: 12px;
+            /* 라운드 축소 */
+            font-size: 1.15rem;
+            /* 폰트 사이즈 축소 (1.35 -> 1.15) */
+            font-weight: 500;
+            line-height: 1.3;
+            display: flex;
+            align-items: flex-start;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: var(--text-main);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+            /* 그림자 약하게 */
+            opacity: 0;
+            /* 애니메이션 전 숨김 */
+            transform: translateY(20px);
+        }
+
+        .scenario-item:hover {
+            background-color: #F8F9FA;
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .scenario-number {
+            font-family: 'Black Han+Sans', sans-serif;
+            font-size: 1.4rem;
+            /* 번호 크기 축소 (1.8 -> 1.4) */
+            color: var(--primary-color);
+            margin-right: 12px;
+            /* 간격 축소 */
+            min-width: 25px;
+            margin-top: -1px;
+            text-shadow: none;
+        }
+
+        .scenario-text {
+            word-break: keep-all;
+            color: #444;
+            /* 텍스트 가독성 위해 진한 회색 */
+        }
+
+        /* 설명 화면용 박스 */
+        .info-box {
+            background-color: #F8F9FA;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: left;
+            line-height: 1.8;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            border: 1px solid #E0E0E0;
+            font-size: 1.1rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        /* 8. NEW: 주제 목록 스타일 (Full Width Flex) */
+        .theme-list {
+            list-style: none;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            /* 약간의 간격 유지 */
+            max-height: 500px;
+            overflow-y: auto;
+            /* 내용 많으면 스크롤 */
+            padding: 0;
+            /* 패딩 제거 요청 반영 */
+        }
+
+        .theme-btn {
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 15px 0;
+            /* 좌우 패딩 제거, 상하만 유지 */
+            border-radius: 12px;
+            font-family: 'Black Han+Sans', sans-serif;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            /* 가로로 쭉 */
+            flex: 1;
+            /* 요청사항 반영 */
+        }
+
+        .theme-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(106, 90, 205, 0.3);
+        }
+
+        .theme-btn:active {
+            transform: translateY(1px);
+        }
+
+        .creator-text {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #999;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* 스크롤바 커스텀 */
+        .theme-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .theme-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .theme-list::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        .theme-list::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        /* 9. 애니메이션 효과 추가 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .shuffle-active {
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translate(1px, 1px) rotate(0deg);
+            }
+
+            10% {
+                transform: translate(-1px, -2px) rotate(-1deg);
+            }
+
+            20% {
+                transform: translate(-3px, 0px) rotate(1deg);
+            }
+
+            30% {
+                transform: translate(3px, 2px) rotate(0deg);
+            }
+
+            40% {
+                transform: translate(1px, -1px) rotate(1deg);
+            }
+
+            50% {
+                transform: translate(-1px, 2px) rotate(-1deg);
+            }
+
+            60% {
+                transform: translate(-3px, 1px) rotate(0deg);
+            }
+
+            70% {
+                transform: translate(3px, 1px) rotate(-1deg);
+            }
+
+            80% {
+                transform: translate(-1px, -1px) rotate(1deg);
+            }
+
+            90% {
+                transform: translate(1px, 2px) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(1px, -2px) rotate(-1deg);
+            }
+        }
+
+        /* 10. NEW: 게임 화면 하단 컴팩트 버튼 */
+        .game-footer {
+            width: 100%;
+            display: flex;
+            gap: 8px;
+            /* 버튼 사이 간격 좁게 */
+            margin-top: 10px;
+            flex-shrink: 0;
+            /* 크기 줄어들지 않음 */
+        }
+
+        .footer-btn {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            /* 폰트 작게 */
+            padding: 12px 5px;
+            /* 패딩 작게 */
+            flex: 1;
+            /* 1:1:1 비율 */
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            /* 줄바꿈 방지 */
+        }
+
+        .footer-btn span {
+            font-size: 1.1rem;
+        }
+
+        /* 모바일 대응 */
+        @media (max-width: 480px) {
+            .footer-btn {
+                font-size: 0.85rem;
+                padding: 10px 2px;
+            }
+        }
+
+        /* 11. NEW: 점수판 모달 스타일 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            /* 기본 숨김 */
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+            /* 배경 블러 */
+        }
+
+        .modal-content {
+            background: white;
+            width: 95%;
+            max-width: 450px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: slideUp 0.3s ease-out;
+            max-height: 85vh;
+            /* 높이 제한 */
+            overflow-y: auto;
+            /* 내부 스크롤 */
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .modal-header h3 {
+            font-family: 'Black Han+Sans', sans-serif;
+            font-size: 1.5rem;
+            color: #333;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+            padding: 0 10px;
+        }
+
+        /* 8명 고정 리스트 스타일 */
+        .player-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+        }
+
+        .player-rank {
+            font-family: 'Black Han+Sans', sans-serif;
+            font-size: 1.2rem;
+            color: #aaa;
+            width: 30px;
+        }
+
+        .player-name-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            outline: none;
+            padding: 5px;
+        }
+
+        .player-name-input::placeholder {
+            color: #ccc;
+            font-weight: normal;
+        }
+
+        .score-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s;
+        }
+
+        .btn-minus {
+            background: #fee;
+            color: #ff6b6b;
+        }
+
+        .btn-plus {
+            background: #eef;
+            color: var(--primary-color);
+        }
+
+        .score-btn:active {
+            transform: scale(0.9);
+        }
+
+        .score-display {
+            font-family: 'Black Han+Sans', sans-serif;
+            font-size: 1.3rem;
+            min-width: 40px;
+            text-align: center;
+            color: #333;
+        }
+
+        .reset-btn {
+            background: #f1f1f1;
+            color: #666;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .reset-btn:hover {
+            background: #e0e0e0;
+        }
+
+        /* 12. NEW: 빠른 이름 입력 버튼 */
+        .quick-name-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .quick-name-btn {
+            background: white;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-name-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- View 1: 시작 화면 (Start View) -->
+        <section id="view-start" class="view-section active">
+            <h1 class="main-title">헐~ 소리 나오는<br>게임 🎬</h1>
+            <p class="sub-text">랜덤 상황극 연기 대결</p>
+
+            <!-- 인원 수 선택 -->
+            <div class="player-count-group">
+                <div class="count-label">참여 인원 선택</div>
+                <button class="count-btn" onclick="setPlayerCount(3)">3</button>
+                <button class="count-btn" onclick="setPlayerCount(4)">4</button>
+                <button class="count-btn" onclick="setPlayerCount(5)">5</button>
+                <button class="count-btn" onclick="setPlayerCount(6)">6</button>
+                <button class="count-btn" onclick="setPlayerCount(7)">7</button>
+                <button class="count-btn active" onclick="setPlayerCount(8)">8</button>
+            </div>
+
+            <button class="btn btn-primary" onclick="startGameRandom()">🎲 랜덤 주제 시작</button>
+            <button class="btn btn-secondary" onclick="showList()">📜 주제 골라보기</button>
+            <button class="btn btn-secondary" style="border-color: #aaa; color: #777;" onclick="showInfo()">게임
+                설명</button>
+        </section>
+
+        <!-- View 2: 설명 화면 (Info View) -->
+        <section id="view-info" class="view-section">
+            <h2 class="theme-title"
+                style="text-align: center; border: none; background: none; color: var(--primary-color); transform: none; box-shadow: none;">
+                게임 방법</h2>
+            <div class="info-box">
+                1. <strong>랜덤 주제</strong> 혹은 <strong>주제 골라보기</strong>를 선택하세요.<br><br>
+                2. 8가지 상황 카드가 나옵니다.<br><br>
+                3. 플레이어들은 상황에 몰입해서<br>
+                <strong>최고의 메소드 연기</strong>를 보여주세요!<br>
+                (부끄러움은 보는 사람 몫... 🫣)
+            </div>
+            <button class="btn btn-secondary" onclick="goHome()">메인으로</button>
+            <p class="creator-text">Made by DODAM</p>
+        </section>
+
+        <!-- View 3: 주제 목록 화면 (List View) -->
+        <section id="view-list" class="view-section">
+            <h2 class="theme-title" style="padding: 10px; font-size: 2rem; margin-bottom: 20px;">주제 목록</h2>
+            <ul class="theme-list" id="theme-list-container">
+                <!-- JS로 버튼 생성 -->
+            </ul>
+            <button class="btn btn-secondary" style="margin-top: 20px;" onclick="goHome()">뒤로가기</button>
+        </section>
+
+        <!-- View 4: 게임 화면 (Game View) - 레이아웃 복원 및 개선 -->
+        <section id="view-game" class="view-section">
+
+            <!-- 상단 및 중앙: 리스트 영역 -->
+            <div class="game-main-area">
+                <h2 class="theme-title" id="current-theme">주제: 로딩중...</h2>
+                <ul class="scenario-list" id="scenario-list">
+                    <!-- JS로 리스트 아이템이 들어갑니다 -->
+                </ul>
+            </div>
+
+            <!-- 하단: 버튼 영역 (한 줄로 배치) -->
+            <div class="game-footer">
+                <button class="footer-btn btn-primary" onclick="drawNewTheme()"
+                    style="background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%); flex: 1.2;">
+                    <span>🎲</span>다른 주제
+                </button>
+                <button class="footer-btn btn-secondary" onclick="toggleScoreboard()"
+                    style="border: 1px solid #ddd; color: #555;">
+                    <span>📝</span>점수
+                </button>
+                <button class="footer-btn btn-secondary" onclick="showList()"
+                    style="border: 1px solid #ddd; color: #555;">
+                    <span>📜</span>목록
+                </button>
+                <button class="footer-btn btn-secondary" onclick="goHome()"
+                    style="border: 1px solid #ddd; color: #999;">
+                    <span>🏠</span>메인
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 점수판 모달 (8명 고정) -->
+    <div id="scoreboard-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🏆 점수판</h3>
+                <button class="close-btn" onclick="toggleScoreboard()">×</button>
+            </div>
+
+            <div class="player-list" style="margin-bottom: 10px;">
+                <!-- 빠른 이름 입력 버튼 영역 -->
+                <div id="quick-name-container" class="quick-name-container">
+                    <!-- JS로 버튼 생성 -->
+                </div>
+            </div>
+
+            <div id="player-list-container" class="player-list">
+                <!-- JS로 8개 행 생성 -->
+            </div>
+
+            <button class="reset-btn" onclick="resetScores()">🔄 점수 초기화</button>
+        </div>
+    </div>
+
+    <!-- 데이터 로드 (별도 파일 분리) -->
+    <script src="party_data.js"></script>
+
+    <script>
+        /**
+         * 1. 전역 상태 및 DOM 요소
+         */
+        const views = {
+            start: document.getElementById('view-start'),
+            info: document.getElementById('view-info'),
+            list: document.getElementById('view-list'),
+            game: document.getElementById('view-game')
+        };
+        const themeTitle = document.getElementById('current-theme');
+        const scenarioListJs = document.getElementById('scenario-list');
+        const themeListContainer = document.getElementById('theme-list-container');
+
+        // 게임 상태
+        let isAnimating = false;
+        let selectedPlayerCount = 8; // 기본 8명
+
+        function setPlayerCount(count) {
+            selectedPlayerCount = count;
+            // UI 업데이트
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.innerText) === count) btn.classList.add('active');
+            });
+        }
+
+
+        /**
+         * 2. 화면 전환 함수
+         */
+        function switchView(viewName) {
+            Object.values(views).forEach(view => view.classList.remove('active'));
+            if (views[viewName]) {
+                views[viewName].classList.add('active');
+            }
+        }
+
+        /**
+         * 3. 네비게이션 함수
+         */
+        function startGameRandom() {
+            switchView('game');
+            drawNewTheme();
+        }
+
+        function showInfo() {
+            switchView('info');
+        }
+
+        function showList() {
+            renderThemeList();
+            switchView('list');
+        }
+
+        function goHome() {
+            switchView('start');
+        }
+
+        /**
+         * 4. 주제 목록 렌더링 (Select Mode)
+         */
+        function renderThemeList() {
+            themeListContainer.innerHTML = '';
+
+            if (typeof partyData === 'undefined' || !partyData.length) {
+                themeListContainer.innerHTML = '<li>데이터를 불러올 수 없습니다.</li>';
+                return;
+            }
+
+            partyData.forEach((item, index) => {
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.className = 'theme-btn';
+                btn.innerHTML = `<span>${item.theme}</span>`; // "Let's" 및 화살표 제거 (심플하게)
+                btn.onclick = () => selectTheme(index);
+
+                li.appendChild(btn);
+                themeListContainer.appendChild(li);
+            });
+        }
+
+        // 특정 주제 선택해서 게임 시작 (애니메이션 없이)
+        function selectTheme(index) {
+            switchView('game');
+            renderGame(index, false); // 애니메이션 없이 바로 렌더링 (리셋 후 다시 그리도록 수정됨)
+        }
+
+        /**
+         * 5. 핵심 로직: 랜덤 주제 셔플
+         */
+        function drawNewTheme() {
+            if (isAnimating) return; // 이미 실행 중이면 무시
+
+            // 데이터 확인
+            if (typeof partyData === 'undefined' || !partyData.length) {
+                alert("데이터 없음");
+                return;
+            }
+
+            isAnimating = true;
+            scenarioListJs.innerHTML = ''; // 기존 리스트 클리어
+            themeTitle.classList.add('shuffle-active'); // 흔들림 효과 시작
+
+            let shuffleCount = 0;
+            const maxShuffle = 15; // 셔플 횟수
+            const intervalTime = 50; // 셔플 속도 (ms)
+
+            // 1단계: 주제 셔플 효과
+            const interval = setInterval(() => {
+                const tempIndex = Math.floor(Math.random() * partyData.length);
+                themeTitle.innerText = `Q. ${partyData[tempIndex].theme}`;
+                shuffleCount++;
+
+                if (shuffleCount >= maxShuffle) {
+                    clearInterval(interval);
+                    themeTitle.classList.remove('shuffle-active'); // 흔들림 멈춤
+
+                    const finalIndex = Math.floor(Math.random() * partyData.length);
+                    renderGame(finalIndex, true); // 셔플 후엔 애니메이션 적용
+                }
+            }, intervalTime);
+        }
+
+        /**
+         * 6. 게임 화면 그리기 공통 함수
+         * @param {number} dataIndex - partyData의 인덱스
+         * @param {boolean} useAnimation - 애니메이션 사용 여부
+         */
+        function renderGame(dataIndex, useAnimation = true) {
+            const selectedSet = partyData[dataIndex];
+            themeTitle.innerText = `Q. ${selectedSet.theme}`;
+
+            scenarioListJs.innerHTML = ''; // 리스트 초기화
+
+            // 시나리오 랜덤 셔플 및 개수 자르기
+            let currentScenarios = [...selectedSet.scenarios]; // 복사
+            currentScenarios.sort(() => Math.random() - 0.5); // 랜덤 섞기
+            currentScenarios = currentScenarios.slice(0, selectedPlayerCount); // 인원수만큼 자르기
+
+            currentScenarios.forEach((text, index) => {
+                const li = document.createElement('li');
+                li.className = 'scenario-item';
+                li.innerHTML = `
+                    <span class="scenario-number">${index + 1}</span>
+                    <span class="scenario-text">${text}</span>
+                `;
+                scenarioListJs.appendChild(li);
+
+                if (useAnimation) {
+                    // 순차 등장 애니메이션 적용
+                    // CSS에서 기본적으로 opacity: 0; transform: translateY(20px); 적용되어 있음
+                    li.style.animation = "none"; // 일단 리셋
+
+                    setTimeout(() => {
+                        li.style.animation = "fadeInUp 0.5s ease-out forwards";
+
+                        // 마지막 아이템까지 애니메이션 시작되면 플래그 해제
+                        if (index === currentScenarios.length - 1) {
+                            setTimeout(() => { isAnimating = false; }, 500);
+                        }
+                    }, index * 100);
+                } else {
+                    // 애니메이션 없이 즉시 표시 (선택 모드)
+                    li.style.opacity = 1;
+                    li.style.transform = "translateY(0)";
+                }
+            });
+
+            if (!useAnimation) {
+                isAnimating = false;
+            }
+        }
+
+        /**
+         * 7. 점수판 로직 (8명 고정, 점수 조작)
+         */
+        // 8명 고정 데이터 초기화
+        let players = Array.from({ length: 8 }, (_, i) => ({
+            id: i,
+            name: '',
+            score: 0
+        }));
+
+        let isScoreboardInit = false;
+
+        function toggleScoreboard() {
+            const modal = document.getElementById('scoreboard-modal');
+            const display = modal.style.display;
+            const newState = (display === 'none' || display === '') ? 'flex' : 'none';
+            modal.style.display = newState;
+
+            if (newState === 'flex') {
+                if (!isScoreboardInit) {
+                    initScoreboard();
+                    isScoreboardInit = true;
+                }
+            }
+        }
+
+        // 초기 렌더링 (한 번만 실행)
+        function initScoreboard() {
+            // 1. 빠른 이름 버튼 생성
+            const quickContainer = document.getElementById('quick-name-container');
+            const quickNames = ['현서', '진', '혜림', '은성', '동준', '승현'];
+            quickContainer.innerHTML = '';
+
+            quickNames.forEach(name => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-name-btn';
+                btn.innerText = name;
+                btn.onclick = () => setQuickName(name);
+                quickContainer.appendChild(btn);
+            });
+
+            // 2. 플레이어 리스트 생성
+            const container = document.getElementById('player-list-container');
+            container.innerHTML = '';
+
+            players.forEach((player, index) => {
+                const row = document.createElement('div');
+                row.className = 'player-row';
+                row.innerHTML = `
+                    <span class="player-rank">${index + 1}</span>
+                    <input type="text" id="player-name-${index}" class="player-name-input" placeholder="플레이어 ${index + 1}" 
+                        value="${player.name}" oninput="updateName(${index}, this.value)">
+                    <div class="score-controls">
+                        <button class="score-btn btn-minus" onclick="changeScore(${index}, -1)">-</button>
+                        <span class="score-display" id="score-${index}">${player.score}</span>
+                        <button class="score-btn btn-plus" onclick="changeScore(${index}, 1)">+</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function setQuickName(name) {
+            // 빈 이름 칸 찾기
+            const emptyIndex = players.findIndex(p => p.name === '');
+            if (emptyIndex !== -1) {
+                // 데이터 업데이트
+                players[emptyIndex].name = name;
+                // UI 업데이트
+                const input = document.getElementById(`player-name-${emptyIndex}`);
+                if (input) input.value = name;
+            } else {
+                alert('빈 자리가 없습니다! 꽉 찼어요. 😅');
+            }
+        }
+
+        function updateName(index, newName) {
+            players[index].name = newName;
+        }
+
+        function changeScore(index, delta) {
+            players[index].score += delta;
+            // update UI
+            const scoreSpan = document.getElementById(`score-${index}`);
+            if (scoreSpan) {
+                scoreSpan.innerText = players[index].score;
+
+                // 점수 변화 애니메이션 (깜빡임)
+                scoreSpan.style.color = delta > 0 ? 'var(--primary-color)' : '#ff6b6b';
+                setTimeout(() => { scoreSpan.style.color = '#333'; }, 300);
+            }
+        }
+
+        function resetScores() {
+            if (confirm('모든 점수와 이름을 초기화하시겠습니까?')) {
+                players = Array.from({ length: 8 }, (_, i) => ({
+                    id: i,
+                    name: '',
+                    score: 0
+                }));
+                // UI 전체 다시 그리기
+                initScoreboard();
+            }
+        }
+    </script>
+</body>
+
+</html>
