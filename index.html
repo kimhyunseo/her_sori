@@ -660,6 +660,62 @@
             background: var(--primary-color);
             color: white;
         }
+
+        /* 13. NEW: 인원 수 선택 및 홈 화면 스타일 개선 */
+        .player-selection-container {
+            margin: 30px 0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .selection-label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .player-options {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .player-option {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 2px solid #E0E0E0;
+            background: #FFFFFF;
+            color: #888;
+            font-size: 1.3rem;
+            font-family: 'Black Han Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .player-option:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .player-option.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(1.15);
+            box-shadow: 0 5px 15px rgba(106, 90, 205, 0.4);
+            z-index: 1;
+        }
     </style>
 </head>
 
@@ -672,18 +728,22 @@
             <h1 class="main-title">헐~ 소리 나오는<br>게임 🎬</h1>
             <p class="sub-text">랜덤 상황극 연기 대결</p>
 
-            <!-- 인원 수 선택 -->
-            <div class="player-count-group">
-                <div class="count-label">참여 인원 선택</div>
-                <button class="count-btn" onclick="setPlayerCount(3)">3</button>
-                <button class="count-btn" onclick="setPlayerCount(4)">4</button>
-                <button class="count-btn" onclick="setPlayerCount(5)">5</button>
-                <button class="count-btn" onclick="setPlayerCount(6)">6</button>
-                <button class="count-btn" onclick="setPlayerCount(7)">7</button>
-                <button class="count-btn active" onclick="setPlayerCount(8)">8</button>
+            <!-- 게임 설명 본문 (삭제됨 - 별도 화면으로 이동) -->
+
+            <!-- 인원 수 선택 (디자인 개선) -->
+            <div class="player-selection-container">
+                <label class="selection-label">참여 인원을 선택하세요</label>
+                <div class="player-options">
+                    <button class="player-option" onclick="setPlayerCount(3)">3</button>
+                    <button class="player-option" onclick="setPlayerCount(4)">4</button>
+                    <button class="player-option" onclick="setPlayerCount(5)">5</button>
+                    <button class="player-option" onclick="setPlayerCount(6)">6</button>
+                    <button class="player-option" onclick="setPlayerCount(7)">7</button>
+                    <button class="player-option active" onclick="setPlayerCount(8)">8</button>
+                </div>
             </div>
 
-            <button class="btn btn-primary" onclick="startGameRandom()">🎲 랜덤 주제 시작</button>
+            <button class="btn btn-primary" onclick="startGameRandom()" style="margin-top: 10px;">🎲 랜덤 주제 시작</button>
             <button class="btn btn-secondary" onclick="showList()">📜 주제 골라보기</button>
             <button class="btn btn-secondary" style="border-color: #aaa; color: #777;" onclick="showInfo()">게임
                 설명</button>
@@ -695,11 +755,21 @@
                 style="text-align: center; border: none; background: none; color: var(--primary-color); transform: none; box-shadow: none;">
                 게임 방법</h2>
             <div class="info-box">
-                1. <strong>랜덤 주제</strong> 혹은 <strong>주제 골라보기</strong>를 선택하세요.<br><br>
-                2. 8가지 상황 카드가 나옵니다.<br><br>
-                3. 플레이어들은 상황에 몰입해서<br>
-                <strong>최고의 메소드 연기</strong>를 보여주세요!<br>
-                (부끄러움은 보는 사람 몫... 🫣)
+                <h3 style="color: var(--primary-color); margin-bottom: 5px; font-size: 1.3rem;">주제 선정</h3>
+                <p style="margin-bottom: 15px;">랜덤 주제 혹은 주제 골라보기를 통해 이번 라운드의 대사를 선택하세요.</p>
+
+                <h3 style="color: var(--primary-color); margin-bottom: 5px; font-size: 1.2rem;">카드 확인</h3>
+                <p style="margin-bottom: 15px;">인원수에 맞춰 각자에게 운명의 상황 카드(A~H)가 무작위로 주어집니다.</p>
+
+                <h3 style="color: var(--primary-color); margin-bottom: 5px; font-size: 1.2rem;">메소드 연기</h3>
+                <p style="margin-bottom: 15px;">상황에 100% 몰입해 최고의 메소드 연기를 보여주세요!</p>
+
+                <div
+                    style="background-color: #fff; padding: 15px; border-radius: 10px; border: 2px solid #FFF9C4; margin-top: 20px;">
+                    <h3 style="color: #333; margin-bottom: 8px; font-size: 1.1rem;">💡 플레이 팁</h3>
+                    <p style="margin-bottom: 5px;"><strong>금지 사항:</strong> 손짓, 발짓 NO! 오직 표정과 목소리로만 승부하세요.</p>
+                    <p><strong>정답 확인:</strong> 연기가 끝나면 다른 플레이어들이 어떤 상황인지 맞히고, 연기자는 정답을 공개합니다.</p>
+                </div>
             </div>
             <button class="btn btn-secondary" onclick="goHome()">메인으로</button>
             <p class="creator-text">Made by DODAM</p>
@@ -795,7 +865,7 @@
         function setPlayerCount(count) {
             selectedPlayerCount = count;
             // UI 업데이트
-            document.querySelectorAll('.count-btn').forEach(btn => {
+            document.querySelectorAll('.player-option').forEach(btn => {
                 btn.classList.remove('active');
                 if (parseInt(btn.innerText) === count) btn.classList.add('active');
             });
